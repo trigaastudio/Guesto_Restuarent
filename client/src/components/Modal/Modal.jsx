@@ -76,14 +76,14 @@ export const Modal = ({
     <div
       id={id}
       data-modal="true"
-      className={`fixed inset-0 ${zIndex} ${backdropClassName} ${containerClassName} overflow-y-auto overflow-x-hidden`}
+      className={`fixed inset-0 ${zIndex} ${backdropClassName} ${containerClassName} overflow-y-auto overflow-x-hidden overscroll-contain`}
       onClick={handleBackdropClick}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
     >
       <div
-        className={`relative w-full max-w-full transform-gpu isolate flex justify-center items-center ${contentClassName}`}
+        className={`relative w-full max-w-full flex justify-center items-center ${contentClassName}`}
         onClick={(e) => e.stopPropagation()}
       >
         {children}

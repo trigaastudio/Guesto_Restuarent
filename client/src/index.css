@@ -300,7 +300,6 @@ input:-webkit-autofill:active {
 }
 
 .modal-root, [data-modal] {
-  contain: layout paint;
   isolation: isolate;
 }
 

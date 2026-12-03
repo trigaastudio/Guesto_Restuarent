@@ -1004,12 +1004,12 @@ const DineInSection = () => {
                             const isPartiallyOccupied = occupied > 0 && occupied < capacity;
 
                             if (isFullyOccupied) {
-                              return <div className="bg-red-600/90 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-xl backdrop-blur-sm shadow-md">Fully Seated</div>;
+                              return <div className="bg-red-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-xl shadow-md">Fully Seated</div>;
                             } else if (isPartiallyOccupied) {
                               const remaining = capacity - occupied;
-                              return <div className="bg-amber-500/90 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-xl backdrop-blur-sm shadow-md">{remaining} Seat{remaining > 1 ? 's' : ''} Avail</div>;
+                              return <div className="bg-amber-500 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-xl shadow-md">{remaining} Seat{remaining > 1 ? 's' : ''} Avail</div>;
                             } else {
-                              return <div className="bg-emerald-500/90 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-xl backdrop-blur-sm shadow-md">Available</div>;
+                              return <div className="bg-emerald-500 text-white text-[10px] font-black uppercase tracking-wider px-3 py-1 rounded-xl shadow-md">Available</div>;
                             }
                           })()}
                         </div>
