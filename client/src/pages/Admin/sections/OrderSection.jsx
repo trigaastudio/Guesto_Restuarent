@@ -3902,7 +3902,7 @@ const OrderSection = () => {
                             />
                             <button onClick={() => updateCartQuantity(idx, 1)} className="text-text-muted hover:text-primary font-black text-xs w-4 h-4 flex items-center justify-center">+</button>
                           </div>
-                          <button onClick={() => removeFromCart(idx)} className="text-text-muted hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all p-1 rounded-lg hover:bg-red-500/10">
+                          <button onClick={() => removeFromCart(idx)} className="text-text-muted hover:text-red-500 transition-all p-1 rounded-lg hover:bg-red-500/10" title="Remove item">
                             <Trash2 size={12} />
                           </button>
                         </div>
