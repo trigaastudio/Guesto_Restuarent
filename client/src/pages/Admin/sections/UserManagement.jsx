@@ -94,9 +94,21 @@ const UserManagement = () => {
     if (!currentUser.name || !currentUser.name.trim()) newErrors.name = true;
     if (!currentUser.phone || !currentUser.phone.trim()) newErrors.phone = true;
 
+    const addresses = currentUser.addresses || [];
+    if (addresses.length === 0) {
+      newErrors.addresses = true;
+    } else {
+      addresses.forEach((addr, idx) => {
+        if (!addr.address || !addr.address.trim()) {
+          newErrors[`address_${idx}`] = true;
+          newErrors.addresses = true;
+        }
+      });
+    }
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      showToast('warning', 'Name and Phone number are required');
+      showToast('warning', 'Name, Phone number, and Address are required');
       return;
     }
     setErrors({});
@@ -514,13 +526,16 @@ const UserManagement = () => {
 
                 <div className="space-y-4 pt-4 border-t border-border-light">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] text-text-muted font-black uppercase tracking-widest">Delivery Addresses</label>
+                    <label className={`text-[10px] font-black uppercase tracking-widest ${errors.addresses ? 'text-primary' : 'text-text-muted'}`}>
+                      Delivery Addresses *
+                    </label>
                     <button
                       type="button"
                       onClick={() => {
                         const newAddresses = [...(currentUser.addresses || [])];
                         newAddresses.push({ address: '', location: '', type: 'home', isDefault: newAddresses.length === 0 });
                         setCurrentUser({ ...currentUser, addresses: newAddresses });
+                        if (errors.addresses) setErrors(prev => ({ ...prev, addresses: false }));
                       }}
                       className="flex items-center space-x-1 text-[10px] font-bold text-primary hover:text-primary-light transition-colors"
                     >
@@ -605,14 +620,22 @@ const UserManagement = () => {
                                 const newAddresses = [...currentUser.addresses];
                                 newAddresses[idx].address = e.target.value;
                                 setCurrentUser({ ...currentUser, addresses: newAddresses });
+                                if (errors[`address_${idx}`] || errors.addresses) {
+                                  setErrors(prev => ({ ...prev, [`address_${idx}`]: false, addresses: false }));
+                                }
                               }}
-                              className="w-full px-4 py-3 bg-background-card rounded-2xl border border-border-main focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-xs font-bold resize-none h-20 placeholder:text-text-muted/30"
-                              placeholder="House No, Building, Street Name..."
+                              className={`w-full px-4 py-3 bg-background-card rounded-2xl border focus:border-primary focus:ring-4 focus:ring-primary/5 outline-none transition-all text-xs font-bold resize-none h-20 placeholder:text-text-muted/30 ${
+                                errors[`address_${idx}`] ? 'border-primary ring-1 ring-primary/30' : 'border-border-main'
+                              }`}
+                              placeholder="House No, Building, Street Name... *"
                             />
                             <div className="absolute right-3 bottom-3 text-text-muted/20">
                               <MapPin size={14} />
                             </div>
                           </div>
+                          {errors[`address_${idx}`] && (
+                            <p className="text-[10px] font-bold text-primary">Address is required</p>
+                          )}
 
                           <div className="relative group/field">
                             <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none opacity-50 group-focus-within/field:opacity-100 transition-opacity">
@@ -635,12 +658,16 @@ const UserManagement = () => {
                     ))}
 
                     {(!currentUser.addresses || currentUser.addresses.length === 0) && (
-                      <div className="text-center py-12 bg-background-muted/20 rounded-[2rem] border-2 border-dashed border-border-light animate-in fade-in duration-500">
+                      <div className={`text-center py-12 bg-background-muted/20 rounded-[2rem] border-2 border-dashed animate-in fade-in duration-500 ${
+                        errors.addresses ? 'border-primary bg-primary/5' : 'border-border-light'
+                      }`}>
                         <div className="w-16 h-16 bg-background-muted rounded-full flex items-center justify-center mx-auto mb-4 border border-border-light">
-                          <MapPin size={24} className="text-text-muted/30" />
+                          <MapPin size={24} className={errors.addresses ? 'text-primary' : 'text-text-muted/30'} />
                         </div>
-                        <p className="text-[11px] text-text-muted font-black uppercase tracking-widest">No Addresses Saved</p>
-                        <p className="text-[9px] text-text-muted/50 mt-1">Add a delivery location to get started</p>
+                        <p className={`text-[11px] font-black uppercase tracking-widest ${errors.addresses ? 'text-primary' : 'text-text-muted'}`}>
+                          {errors.addresses ? 'At Least One Address is Required' : 'No Addresses Saved'}
+                        </p>
+                        <p className="text-[9px] text-text-muted/50 mt-1">Click "Add New Address" above to add a delivery address</p>
                       </div>
                     )}
                   </div>
