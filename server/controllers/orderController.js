@@ -1128,18 +1128,36 @@ class OrderController {
         const search = req.query.search;
         if (search && search.trim()) {
           const s = search.trim();
+          const escapedS = s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const rawDigits = s.replace(/\D/g, '');
+          let cleanPhoneDigits = rawDigits;
+          if (cleanPhoneDigits.length === 12 && cleanPhoneDigits.startsWith('91')) {
+            cleanPhoneDigits = cleanPhoneDigits.slice(2);
+          } else if (cleanPhoneDigits.length === 11 && cleanPhoneDigits.startsWith('0')) {
+            cleanPhoneDigits = cleanPhoneDigits.slice(1);
+          } else if (cleanPhoneDigits.length > 10 && cleanPhoneDigits.startsWith('91')) {
+            cleanPhoneDigits = cleanPhoneDigits.slice(2);
+          }
+
+          const orConditions = [
+            { orderNumber: { $regex: escapedS, $options: 'i' } },
+            { 'customerDetails.name': { $regex: escapedS, $options: 'i' } },
+            { 'customerDetails.phone': { $regex: escapedS, $options: 'i' } },
+            { 'address.recipientName': { $regex: escapedS, $options: 'i' } },
+            { 'address.mobile': { $regex: escapedS, $options: 'i' } },
+          ];
+
+          if (cleanPhoneDigits.length >= 4 && cleanPhoneDigits !== s) {
+            orConditions.push(
+              { 'customerDetails.phone': { $regex: cleanPhoneDigits, $options: 'i' } },
+              { 'address.mobile': { $regex: cleanPhoneDigits, $options: 'i' } }
+            );
+          }
+
           histQuery = {
             $and: [
               histQuery,
-              {
-                $or: [
-                  { orderNumber: { $regex: s, $options: 'i' } },
-                  { 'customerDetails.name': { $regex: s, $options: 'i' } },
-                  { 'customerDetails.phone': { $regex: s, $options: 'i' } },
-                  { 'address.recipientName': { $regex: s, $options: 'i' } },
-                  { 'address.mobile': { $regex: s, $options: 'i' } },
-                ]
-              }
+              { $or: orConditions }
             ]
           };
         }

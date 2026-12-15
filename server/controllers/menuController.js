@@ -115,7 +115,8 @@ export const getMenus = async (req, res) => {
     }
     
     if (search) {
-      filter.name = { $regex: search, $options: 'i' };
+      const escapedSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.name = { $regex: escapedSearch, $options: 'i' };
     }
 
     if (dietary && dietary !== 'all') {

@@ -11,11 +11,12 @@ export const getSuppliers = async (req, res) => {
       query.status = status;
     }
     if (search) {
+      const escapedSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { category: { $regex: search, $options: 'i' } },
-        { contactPerson: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapedSearch, $options: 'i' } },
+        { phone: { $regex: escapedSearch, $options: 'i' } },
+        { category: { $regex: escapedSearch, $options: 'i' } },
+        { contactPerson: { $regex: escapedSearch, $options: 'i' } },
       ];
     }
 
@@ -217,15 +218,16 @@ export const getTransactions = async (req, res) => {
     }
 
     if (search) {
+      const escapedSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       // Find suppliers matching search first
       const matchedSuppliers = await Supplier.find({
-        name: { $regex: search, $options: 'i' }
+        name: { $regex: escapedSearch, $options: 'i' }
       }).select('_id');
       const matchedSupplierIds = matchedSuppliers.map(s => s._id);
 
       query.$or = [
-        { billNumber: { $regex: search, $options: 'i' } },
-        { description: { $regex: search, $options: 'i' } },
+        { billNumber: { $regex: escapedSearch, $options: 'i' } },
+        { description: { $regex: escapedSearch, $options: 'i' } },
         { supplier: { $in: matchedSupplierIds } }
       ];
     }

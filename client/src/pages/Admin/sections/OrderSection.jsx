@@ -1909,13 +1909,21 @@ const OrderSection = () => {
     } = filters;
 
     return data.filter(o => {
-      const searchLower = (search || '').toLowerCase();
+      const searchLower = (search || '').toLowerCase().trim();
       const customerName = o.customerDetails?.name || o.address?.recipientName || '';
       const customerPhone = o.customerDetails?.phone || o.address?.mobile || '';
       const orderStatus = o.orderStatus || '';
 
-      const matchesSearch = (o.orderNumber || '').toLowerCase().includes(searchLower) ||
+      const cleanSearchPhone = cleanPhoneNumber(search);
+      const cleanCustPhone = cleanPhoneNumber(customerPhone);
+      const matchesPhone = Boolean(
         customerPhone.includes(search) ||
+        (cleanSearchPhone && cleanCustPhone && cleanCustPhone.includes(cleanSearchPhone))
+      );
+
+      const matchesSearch = !searchLower ||
+        (o.orderNumber || '').toLowerCase().includes(searchLower) ||
+        matchesPhone ||
         customerName.toLowerCase().includes(searchLower);
 
       const matchesStatus = status === 'all' || orderStatus === status;

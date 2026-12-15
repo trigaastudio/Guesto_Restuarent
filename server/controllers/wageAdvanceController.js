@@ -11,10 +11,11 @@ export const getEmployees = async (req, res) => {
       query.status = status;
     }
     if (search) {
+      const escapedSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       query.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { role: { $regex: search, $options: 'i' } },
+        { name: { $regex: escapedSearch, $options: 'i' } },
+        { phone: { $regex: escapedSearch, $options: 'i' } },
+        { role: { $regex: escapedSearch, $options: 'i' } },
       ];
     }
 
@@ -188,17 +189,18 @@ export const getWageAdvances = async (req, res) => {
     }
 
     if (search) {
+      const escapedSearch = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const matchedEmployees = await WageEmployee.find({
         $or: [
-          { name: { $regex: search, $options: 'i' } },
-          { phone: { $regex: search, $options: 'i' } },
-          { role: { $regex: search, $options: 'i' } },
+          { name: { $regex: escapedSearch, $options: 'i' } },
+          { phone: { $regex: escapedSearch, $options: 'i' } },
+          { role: { $regex: escapedSearch, $options: 'i' } },
         ]
       }).select('_id');
       const matchedEmployeeIds = matchedEmployees.map(e => e._id);
 
       query.$or = [
-        { reason: { $regex: search, $options: 'i' } },
+        { reason: { $regex: escapedSearch, $options: 'i' } },
         { employee: { $in: matchedEmployeeIds } },
       ];
     }
