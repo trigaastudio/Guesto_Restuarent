@@ -23,13 +23,16 @@ import {
   Check,
   Briefcase,
   Receipt,
-  Zap
+  Zap,
+  FileSpreadsheet,
+  Loader2
 } from 'lucide-react';
 import api from '../../../api/axiosInstance';
 import { showAlert, showToast, showDeleteConfirmation } from '../../../utils/sweetAlert';
 import TableSkeleton from '../../../components/Skeleton/TableSkeleton';
 import Pagination from '../../../components/Pagination/Pagination';
 import Modal from '../../../components/Modal/Modal';
+import { getThreeMonthsDateRange, exportWagesWorkbook } from '../../../utils/excelExport';
 
 const ROLES = [
   'Head Chef / Cook',
@@ -75,6 +78,7 @@ const WageAdvanceSection = ({ onNavigateTab }) => {
   });
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'pending' | 'settled'
   const [selectedEmployeeId, setSelectedEmployeeId] = useState('all');
@@ -495,6 +499,40 @@ const WageAdvanceSection = ({ onNavigateTab }) => {
     return employees.find(e => e._id === selectedEmployeeId);
   }, [employees, selectedEmployeeId]);
 
+  const handleExportExcel = async () => {
+    if (isExportingExcel) return;
+    setIsExportingExcel(true);
+    try {
+      const { startDate, endDate } = getThreeMonthsDateRange();
+      const [empRes, advRes] = await Promise.all([
+        api.get('/api/wage-advances/employees'),
+        api.get('/api/wage-advances/advances', {
+          params: { startDate, endDate, limit: 5000, page: 1 }
+        }),
+      ]);
+      const empList = empRes.data?.data || employees || [];
+      const advList = advRes.data?.data || [];
+
+      if (empList.length === 0 && advList.length === 0) {
+        showToast('info', 'No wage data to export');
+        return;
+      }
+
+      await exportWagesWorkbook({
+        employees: empList,
+        advances: advList,
+        startDate,
+        endDate,
+      });
+      showToast('success', 'Wages 3-month Excel report downloaded');
+    } catch (err) {
+      console.error('Error exporting wages Excel:', err);
+      showToast('error', 'Failed to export wages Excel report');
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-12">
       {/* Top Header */}
@@ -541,6 +579,17 @@ const WageAdvanceSection = ({ onNavigateTab }) => {
               <span>Daily Expenses</span>
             </button>
           )}
+
+          {/* EXPORT EXCEL (LAST 3 MONTHS, 1 SHEET PER EMPLOYEE) */}
+          <button
+            onClick={handleExportExcel}
+            disabled={isExportingExcel}
+            className="flex items-center space-x-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-emerald-600/20"
+            title="Download last 3 months wages & pending amounts (one sheet per employee)"
+          >
+            {isExportingExcel ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />}
+            <span>{isExportingExcel ? 'Exporting...' : 'Export Excel (3M)'}</span>
+          </button>
         </div>
       </div>
 

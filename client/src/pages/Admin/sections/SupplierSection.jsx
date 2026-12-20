@@ -23,13 +23,16 @@ import {
   Zap,
   X,
   Wallet,
-  Info
+  Info,
+  FileSpreadsheet,
+  Loader2
 } from 'lucide-react';
 import api from '../../../api/axiosInstance';
 import { showAlert, showToast, showDeleteConfirmation } from '../../../utils/sweetAlert';
 import TableSkeleton from '../../../components/Skeleton/TableSkeleton';
 import Pagination from '../../../components/Pagination/Pagination';
 import Modal from '../../../components/Modal/Modal';
+import { getThreeMonthsDateRange, exportSuppliersWorkbook } from '../../../utils/excelExport';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -78,6 +81,7 @@ const SupplierSection = ({ onNavigateTab }) => {
     activeSuppliers: 0
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [isExportingExcel, setIsExportingExcel] = useState(false);
 
   // ── Filters ───────────────────────────────────────────────────────────────────
   const [searchTerm, setSearchTerm] = useState('');
@@ -561,6 +565,40 @@ const SupplierSection = ({ onNavigateTab }) => {
   // RENDER
   // ─────────────────────────────────────────────────────────────────────────────
 
+  const handleExportExcel = async () => {
+    if (isExportingExcel) return;
+    setIsExportingExcel(true);
+    try {
+      const { startDate, endDate } = getThreeMonthsDateRange();
+      const [supRes, txRes] = await Promise.all([
+        api.get('/api/suppliers'),
+        api.get('/api/suppliers/transactions', {
+          params: { startDate, endDate, limit: 5000, page: 1 }
+        }),
+      ]);
+      const suppliersList = supRes.data?.data || suppliers || [];
+      const txList = txRes.data?.data || [];
+
+      if (suppliersList.length === 0 && txList.length === 0) {
+        showToast('info', 'No supplier data to export');
+        return;
+      }
+
+      await exportSuppliersWorkbook({
+        suppliers: suppliersList,
+        transactions: txList,
+        startDate,
+        endDate,
+      });
+      showToast('success', 'Supplier 3-month Excel report downloaded');
+    } catch (err) {
+      console.error('Error exporting supplier Excel:', err);
+      showToast('error', 'Failed to export supplier Excel report');
+    } finally {
+      setIsExportingExcel(false);
+    }
+  };
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-12">
 
@@ -616,6 +654,17 @@ const SupplierSection = ({ onNavigateTab }) => {
               <span>Daily Expenses</span>
             </button>
           )}
+
+          {/* EXPORT EXCEL (LAST 3 MONTHS, 1 SHEET PER SUPPLIER) */}
+          <button
+            onClick={handleExportExcel}
+            disabled={isExportingExcel}
+            className="flex items-center space-x-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-md shadow-emerald-600/20"
+            title="Download last 3 months transactions & pending amounts (one sheet per supplier)"
+          >
+            {isExportingExcel ? <Loader2 size={16} className="animate-spin" /> : <FileSpreadsheet size={16} />}
+            <span>{isExportingExcel ? 'Exporting...' : 'Export Excel (3M)'}</span>
+          </button>
         </div>
       </div>
 
