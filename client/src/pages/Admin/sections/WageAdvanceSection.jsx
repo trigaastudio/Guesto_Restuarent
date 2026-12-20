@@ -505,7 +505,7 @@ const WageAdvanceSection = ({ onNavigateTab }) => {
     try {
       const { startDate, endDate } = getThreeMonthsDateRange();
       const [empRes, advRes] = await Promise.all([
-        api.get('/api/wage-advances/employees'),
+        employees.length > 0 ? Promise.resolve({ data: { data: employees } }) : api.get('/api/wage-advances/employees'),
         api.get('/api/wage-advances/advances', {
           params: { startDate, endDate, limit: 5000, page: 1 }
         }),
@@ -527,7 +527,8 @@ const WageAdvanceSection = ({ onNavigateTab }) => {
       showToast('success', 'Wages 3-month Excel report downloaded');
     } catch (err) {
       console.error('Error exporting wages Excel:', err);
-      showToast('error', 'Failed to export wages Excel report');
+      const errMsg = err?.response?.data?.message || err?.message || 'Unknown error';
+      showToast('error', `Failed to export wages Excel: ${errMsg}`);
     } finally {
       setIsExportingExcel(false);
     }

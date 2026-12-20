@@ -1,5 +1,19 @@
 import ExcelJS from 'exceljs';
-import { saveAs } from 'file-saver';
+
+const downloadWorkbook = async (workbook, filename) => {
+  const buffer = await workbook.xlsx.writeBuffer();
+  const blob = new Blob([buffer], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
 
 /**
  * Returns { startDate, endDate } strings (YYYY-MM-DD) covering the last 3 months up to today.
@@ -312,8 +326,7 @@ export const exportSuppliersWorkbook = async ({ suppliers, transactions, startDa
     ];
   });
 
-  const buffer = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buffer]), `Suppliers_3Months_Report_${startDate}_to_${endDate}.xlsx`);
+  await downloadWorkbook(workbook, `Suppliers_3Months_Report_${startDate}_to_${endDate}.xlsx`);
 };
 
 /**
@@ -513,6 +526,5 @@ export const exportWagesWorkbook = async ({ employees, advances, startDate, endD
     ];
   });
 
-  const buffer = await workbook.xlsx.writeBuffer();
-  saveAs(new Blob([buffer]), `Wages_3Months_Report_${startDate}_to_${endDate}.xlsx`);
+  await downloadWorkbook(workbook, `Wages_3Months_Report_${startDate}_to_${endDate}.xlsx`);
 };

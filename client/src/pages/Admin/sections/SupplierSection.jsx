@@ -571,7 +571,7 @@ const SupplierSection = ({ onNavigateTab }) => {
     try {
       const { startDate, endDate } = getThreeMonthsDateRange();
       const [supRes, txRes] = await Promise.all([
-        api.get('/api/suppliers'),
+        suppliers.length > 0 ? Promise.resolve({ data: { data: suppliers } }) : api.get('/api/suppliers'),
         api.get('/api/suppliers/transactions', {
           params: { startDate, endDate, limit: 5000, page: 1 }
         }),
@@ -593,7 +593,8 @@ const SupplierSection = ({ onNavigateTab }) => {
       showToast('success', 'Supplier 3-month Excel report downloaded');
     } catch (err) {
       console.error('Error exporting supplier Excel:', err);
-      showToast('error', 'Failed to export supplier Excel report');
+      const errMsg = err?.response?.data?.message || err?.message || 'Unknown error';
+      showToast('error', `Failed to export supplier Excel: ${errMsg}`);
     } finally {
       setIsExportingExcel(false);
     }
